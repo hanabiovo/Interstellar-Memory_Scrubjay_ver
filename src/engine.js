@@ -38,11 +38,20 @@ export class MemoryEngine {
         return merged;
     }
 
+    parseStageNumberFromText(text) {
+        if (typeof text !== 'string') return null;
+        const match = text.match(/阶段序号\s*[:：]\s*["']?第?\s*(\d+)/);
+        if (!match) return null;
+        const n = Number(match[1]);
+        return Number.isSafeInteger(n) && n > 0 ? n : null;
+    }
+
     nextStageNumber(chat) {
         const staged = visibleSummaries(chat).filter(m => tag(m)?.mode === 'staged');
         if (!staged.length) return 1;
         const maxStage = staged.reduce((max, m, idx) => {
-            const n = Number(tag(m)?.stageNumber);
+            const fromText = this.parseStageNumberFromText(m.mes);
+            const n = fromText ?? Number(tag(m)?.stageNumber);
             return Math.max(max, Number.isSafeInteger(n) && n > 0 ? n : idx + 1);
         }, 0);
         return maxStage + 1;
@@ -112,7 +121,7 @@ export class MemoryEngine {
                 index,
                 mode: meta.mode || 'full',
                 revision: meta.memory?.revision ?? 0,
-                stageNumber: meta.stageNumber ?? null,
+                stageNumber: meta.mode === 'staged' ? (this.parseStageNumberFromText(cleanText) ?? meta.stageNumber ?? null) : null,
                 tokens,
                 coveredCount: Object.keys(meta.coverage ?? {}).length,
                 staleness,
@@ -744,6 +753,11 @@ export class MemoryEngine {
         const isLatest = activeOf(handle.chat, state) === target;
         target.mes = isLatest ? attachAnchorBlock(clean, settings.anchors, settings.lockedText) : clean;
         if (tag(target).memory) tag(target).memory.raw = clean;
+        if (tag(target).mode === 'staged') {
+            const parsedStage = this.parseStageNumberFromText(clean);
+            if (parsedStage) tag(target).stageNumber = parsedStage;
+            this.syncStageCount(handle.chat, state);
+        }
         await this.adapter.save(handle);
         await this.adapter.refresh();
         this.adapter.notify('已保存总结修改。', 'success');
