@@ -449,4 +449,25 @@ await test('流式截断/报错保留草稿 + 断点续写无缝闭合', async (
     assert.ok(resumed.draft.raw.endsWith('</星间大总结>'));
 });
 
+await test('删除分阶段总结后重新生成，阶段序号正确归零从第 1 阶段开始', async () => {
+    const receivedStages = [];
+    const { context, engine } = createHarness({
+        chat: makeStories(6),
+        onGenerate: async args => {
+            const payload = JSON.parse(args.prompt[0].content);
+            receivedStages.push(payload.stageNumber);
+            return '<星间大总结>\n记忆模式: 分阶段总结\n</星间大总结>';
+        },
+    });
+    await engine.saveSettings({ summaryMode: 'staged', autoApply: true, graceCount: 0 });
+    await engine.generateDraft('primary');
+    assert.equal(receivedStages[0], '第 1 阶段');
+
+    const firstId = tag(context.chat.find(isSummary)).id;
+    await engine.deleteSummary(firstId, true);
+    await engine.generateDraft('primary');
+    assert.equal(receivedStages[1], '第 1 阶段');
+    assert.equal(tag(context.chat.find(isSummary)).stageNumber, 1);
+});
+
 console.log(`\n全部完成：${passed} 项测试通过。`);

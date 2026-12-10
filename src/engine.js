@@ -38,6 +38,21 @@ export class MemoryEngine {
         return merged;
     }
 
+    nextStageNumber(chat) {
+        const staged = visibleSummaries(chat).filter(m => tag(m)?.mode === 'staged');
+        if (!staged.length) return 1;
+        const maxStage = staged.reduce((max, m, idx) => {
+            const n = Number(tag(m)?.stageNumber);
+            return Math.max(max, Number.isSafeInteger(n) && n > 0 ? n : idx + 1);
+        }, 0);
+        return maxStage + 1;
+    }
+
+    syncStageCount(chat, state) {
+        const staged = visibleSummaries(chat).filter(m => tag(m)?.mode === 'staged');
+        state.stageCount = staged.length ? this.nextStageNumber(chat) - 1 : 0;
+    }
+
     syncAnchorBlockOnLatest(chat, state, settings) {
         const visible = visibleSummaries(chat);
         if (!visible.length) return false;
@@ -271,7 +286,7 @@ export class MemoryEngine {
                 } else {
                     // Staged mode keeps previous visible summaries (whether full, staged, or archive) as baseline.
                     summaryIdsToHide = [];
-                    stageNumber = (state.stageCount || 0) + 1;
+                    stageNumber = this.nextStageNumber(handle.chat);
                 }
             }
 
@@ -709,6 +724,7 @@ export class MemoryEngine {
         state.lastOperation = null;
         const latest = visibleSummaries(handle.chat).at(-1) ?? null;
         state.activeId = latest ? tag(latest).id : null;
+        this.syncStageCount(handle.chat, state);
         this.syncAnchorBlockOnLatest(handle.chat, state, settingsOf(state));
 
         await this.adapter.save(handle);
@@ -751,6 +767,7 @@ export class MemoryEngine {
         }
         if (state.grace?.summaryId === summaryId) state.grace = null;
         if (state.lastOperation?.summaryId === summaryId) state.lastOperation = null;
+        this.syncStageCount(handle.chat, state);
         this.syncAnchorBlockOnLatest(handle.chat, state, settingsOf(state));
         await this.adapter.save(handle);
         await this.adapter.refresh();
