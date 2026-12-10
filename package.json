@@ -1,9 +1,9 @@
 {
-  "name": "sillytavern-interstellar-memory",
-  "version": "0.3.0",
+  "name": "sillytavern-interstellar-memory-scrubjay",
+  "version": "1.0.0-scrubjay",
   "private": true,
   "type": "module",
-  "description": "星间 · INTERSTELLAR 长期记忆扩展",
+  "description": "星间记忆 · 丛鸦版（基于 Interstellar-Memory 二次开发的 SillyTavern 长篇记忆扩展）",
   "scripts": {
     "test": "node tests/run.mjs"
   },

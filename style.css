@@ -1,11 +1,11 @@
-/* Place the compact launcher inside the composer, above its toolbar. */
+/* Compact launcher inside composer above toolbar */
 #interstellar-memory-dock {
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    flex: 0 0 28px !important;
+    flex: 0 0 26px !important;
     width: 100% !important;
-    height: 28px !important;
+    height: 26px !important;
     margin: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
@@ -16,21 +16,18 @@
     justify-content: center !important;
     position: static !important;
     flex: 0 0 22px !important;
-    box-sizing: border-box !important;
     width: 22px !important;
-    min-width: 22px !important;
-    max-width: 22px !important;
     height: 22px !important;
+    min-width: 22px !important;
     min-height: 22px !important;
-    max-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 16px !important;
+    font-size: 15px !important;
     line-height: 1 !important;
-    transform: none !important;
-    writing-mode: horizontal-tb !important;
     cursor: pointer;
 }
+
+/* Native extension settings drawer (keep native default collapsed display:none intact) */
 #interstellar-settings-entry { width: 100%; min-width: 0; }
 #interstellar-settings-entry .inline-drawer-header {
     display: flex;
@@ -38,23 +35,841 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    writing-mode: horizontal-tb;
     white-space: nowrap;
 }
-#interstellar-settings-entry .inline-drawer-header b { flex: 1; min-width: 0; }
-#interstellar-settings-entry .inline-drawer-icon { flex: 0 0 auto; }
-#interstellar-settings-entry .inline-drawer-content > button { width: auto; white-space: normal; }
-.im-panel { text-align: left; color: var(--SmartThemeBodyColor); }
-.im-panel h3 { margin: 0 0 12px; }
-.im-panel details { margin: 10px 0; padding: 8px; border: 1px solid var(--SmartThemeBorderColor); border-radius: 8px; }
-.im-panel summary { cursor: pointer; font-weight: 600; }
-.im-panel .im-field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
-.im-panel input[type=checkbox] { align-self: start; width: auto; }
-.im-panel textarea { width: 100%; resize: vertical; min-height: 100px; }
-.im-panel .im-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.im-panel .menu_button { width: auto; cursor: pointer; }
-.im-panel button:disabled { opacity: .5; cursor: default; }
-.im-status { white-space: pre-line; line-height: 1.7; }
-.im-warning { color: var(--SmartThemeQuoteColor); white-space: pre-line; }
-.im-note { opacity: .8; font-size: .9em; line-height: 1.6; }
-@media (max-width: 600px) { .im-panel .im-actions { flex-direction: column; } .im-panel .im-actions button { width: 100%; } }
+#interstellar-settings-entry .im-settings-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 6px;
+}
+#interstellar-settings-entry .im-settings-links > .menu_button {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+.im-bird-icon {
+    color: var(--SmartThemeQuoteColor, currentColor);
+    margin-right: 6px;
+    font-size: 0.95em;
+}
+.im-drawer-title, .im-panel-title {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Level 1: Quick Popover Drawer Menu */
+.im-drawer {
+    position: fixed;
+    z-index: 3000;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
+    background: var(--SmartThemeBlurTintColor, rgba(24, 24, 28, 0.94));
+    backdrop-filter: blur(12px);
+    color: var(--SmartThemeBodyColor, #eee);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.92em;
+}
+.im-drawer-head, .im-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.im-drawer-title, .im-panel-title {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.im-drawer-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.1);
+    font-size: 0.88em;
+    line-height: 1.5;
+}
+.im-drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.im-drawer-actions .menu_button {
+    width: 100%;
+    justify-content: center;
+}
+.im-drawer-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88em;
+    cursor: pointer;
+    padding: 2px 0;
+}
+.im-drawer-foot {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.25));
+}
+.im-drawer-foot .menu_button {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.86em;
+}
+
+/* Level 2: Draggable Floating Panel (Mobile Centered) */
+.im-float-panel, .im-extract-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3100;
+    width: min(680px, calc(100vw - 24px));
+    max-height: min(82vh, 780px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
+    background: var(--SmartThemeBlurTintColor, rgba(24, 24, 28, 0.96));
+    backdrop-filter: blur(14px);
+    color: var(--SmartThemeBodyColor, #eee);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+.im-extract-modal {
+    width: min(520px, calc(100vw - 24px));
+    z-index: 3200;
+}
+.im-float-panel[hidden], .im-drawer[hidden] {
+    display: none !important;
+}
+.im-panel-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.25));
+    cursor: move;
+    user-select: none;
+}
+.im-icon-btn {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    opacity: 0.75;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+.im-icon-btn:hover { opacity: 1; background: rgba(128, 128, 128, 0.16); }
+
+/* Tabs */
+.im-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 14px 0;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.2));
+}
+.im-tab {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: inherit;
+    opacity: 0.72;
+    padding: 6px 12px 8px;
+    cursor: pointer;
+    font-size: 0.94em;
+    font-weight: 500;
+}
+.im-tab:hover { opacity: 0.95; }
+.im-tab.is-active {
+    opacity: 1;
+    border-bottom-color: var(--SmartThemeQuoteColor, currentColor);
+}
+
+.im-panel-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+}
+
+/* Status cards & controls */
+.im-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.im-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.22));
+    background: rgba(128, 128, 128, 0.06);
+}
+.im-stat-label { font-size: 0.78em; opacity: 0.75; }
+.im-stat-val { font-size: 0.88em; }
+
+/* Prevent SillyTavern's global .menu_button width rules from squeezing buttons into vertical text */
+#interstellar-settings-entry .menu_button,
+.im-drawer .menu_button,
+.im-float-panel .menu_button,
+.im-extract-modal .menu_button,
+.im-expand-modal .menu_button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    writing-mode: horizontal-tb !important;
+    padding: 5px 12px !important;
+    cursor: pointer;
+}
+#interstellar-settings-entry .im-settings-links > .menu_button {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+.im-fold > .menu_button {
+    align-self: flex-start !important;
+}
+.im-drawer-actions .menu_button {
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+}
+
+/* Mode radio cards (explicit 1-of-2 selection) */
+.im-mode-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.24));
+    background: rgba(128, 128, 128, 0.04);
+}
+.im-mode-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.im-mode-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.28));
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.78;
+    transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+.im-mode-card:hover { opacity: 0.96; background: rgba(128, 128, 128, 0.08); }
+.im-mode-card.is-active {
+    opacity: 1;
+    border-color: var(--SmartThemeQuoteColor, currentColor);
+    background: rgba(128, 128, 128, 0.16);
+}
+.im-mode-card-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92em;
+}
+.im-radio-dot {
+    color: var(--SmartThemeQuoteColor, currentColor);
+    font-size: 0.95em;
+    line-height: 1;
+}
+.im-mode-card-desc {
+    font-size: 0.8em;
+    opacity: 0.78;
+    line-height: 1.4;
+}
+
+.im-range-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.im-inline-select { width: auto !important; margin: 0 !important; }
+.im-inline-num { width: 72px !important; margin: 0 !important; }
+.im-inline-num-wide { width: 96px !important; margin: 0 !important; }
+.im-cond-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; font-size: 0.9em; }
+.im-model-select { width: 100%; margin: 4px 0 0 !important; }
+
+.im-actions, .im-util-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.im-actions-tight { gap: 5px; }
+.im-util-bar {
+    padding-top: 10px;
+    border-top: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.2));
+}
+.im-btn-primary { font-weight: 600; border-color: var(--SmartThemeQuoteColor, currentColor) !important; }
+.im-btn-danger { color: #ff7a7a !important; border-color: rgba(255, 100, 100, 0.45) !important; }
+.im-btn-xs { padding: 3px 9px !important; font-size: 0.82em !important; min-height: 0 !important; }
+
+/* Expanded fullscreen-like prompt editor */
+.im-expand-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3300;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.im-expand-modal {
+    width: min(860px, calc(100vw - 24px));
+    height: min(86vh, 820px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
+    background: var(--SmartThemeBlurTintColor, rgba(24, 24, 28, 0.98));
+    backdrop-filter: blur(14px);
+    color: var(--SmartThemeBodyColor, #eee);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+.im-expand-body { flex: 1; min-height: 0; }
+.im-expand-ta { flex: 1; width: 100%; min-height: 0; resize: none; line-height: 1.6; font-family: inherit; }
+
+.im-section-title { font-weight: 600; font-size: 0.94em; margin-top: 2px; }
+.im-editor-box { width: 100%; min-height: 220px; resize: vertical; font-family: inherit; line-height: 1.55; }
+.im-prompt-ta { width: 100%; min-height: 130px; resize: vertical; line-height: 1.5; }
+.im-live-pill {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.14);
+    font-size: 0.88em;
+}
+.im-warning { color: var(--SmartThemeQuoteColor, #f0b464); font-size: 0.88em; white-space: pre-line; }
+.im-note { opacity: 0.78; font-size: 0.85em; line-height: 1.5; margin: 0; }
+.im-alert-inline, .im-stale-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(240, 180, 100, 0.1);
+}
+
+/* Cards, folds, forms */
+.im-item-card, .im-fold {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.24));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.im-fold summary { cursor: pointer; font-weight: 600; font-size: 0.9em; }
+.im-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.im-inline-editor { display: flex; flex-direction: column; gap: 6px; }
+.im-field { display: flex; flex-direction: column; gap: 5px; margin: 6px 0; font-size: 0.9em; }
+.im-check-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; cursor: pointer; font-size: 0.9em; }
+.im-anchor-list { display: flex; flex-direction: column; gap: 6px; }
+.im-anchor-row, .im-add-row, .im-manual-row { display: flex; align-items: center; gap: 6px; }
+.im-anchor-row { align-items: flex-start; }
+.im-anchor-row input[type="checkbox"] { margin-top: 8px; flex-shrink: 0; }
+.im-anchor-row input[type="text"], .im-anchor-row input:not([type]), .im-add-row input { flex: 1; margin: 0 !important; }
+.im-anchor-ta {
+    flex: 1;
+    margin: 0 !important;
+    height: 3.6em !important;
+    min-height: 3.6em !important;
+    max-height: 3.6em !important;
+    line-height: 1.45 !important;
+    overflow-y: auto !important;
+    resize: none !important;
+    padding: 5px 8px !important;
+}
+.im-extract-preview {
+    margin: 0;
+    padding: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.1);
+    font-size: 0.86em;
+}
+
+@media (max-width: 720px) {
+    .im-panel-head { cursor: default; }
+    .im-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .im-mode-cards { grid-template-columns: 1fr; }
+    .im-float-panel {
+        width: calc(100vw - 16px);
+        max-height: 86vh;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+    }
+}
+
+/* =====================================================================
+   Interstellar Aesthetic Built-in Summary Cards (Full / Staged / Archive)
+   Faithful to Interstellar manuscript star-chart & editorial whitespace
+   ===================================================================== */
+@font-face {
+    font-family: 'IF Huiwen';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: local('汇文明朝'), local('Huiwen-MinchoGBK'), url('https://cdn.jsdelivr.net/gh/Etinjat/Fonts@main/Huiwen-Mincho.woff') format('woff');
+}
+@font-face {
+    font-family: 'IF Allura';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('https://fonts.gstatic.com/s/allura/v23/9oRPNYsQpS4zjuAPjA.ttf') format('truetype');
+}
+
+.ism-scrubjay {
+    --ism-ink: var(--SmartThemeBodyColor, currentColor);
+    --ism-muted: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 68%, transparent);
+    --ism-title: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 64%, transparent);
+    --ism-line: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 22%, transparent);
+    --ism-art: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 42%, transparent);
+    --ism-heading: 14px;
+    --ism-signature: 1.05;
+    --ism-script-size: 54px;
+    background: transparent;
+    color: var(--ism-ink);
+    font: 400 14px/1.9 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.ism-scrubjay .ism-stage {
+    width: 100%;
+    max-width: 650px;
+    margin: 12px auto 0;
+    background: transparent;
+    container-type: inline-size;
+}
+
+.ism-scrubjay .ism-module {
+    display: block;
+    width: 100%;
+    margin: 0 auto 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ism-ink);
+}
+
+/* Exact Interstellar manuscript star-chart collapsible header */
+.ism-scrubjay .ism-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    min-height: 138px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 5px 32px 14px;
+    list-style: none;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+.ism-scrubjay .ism-summary::-webkit-details-marker { display: none; }
+.ism-scrubjay .ism-summary::marker { content: ''; }
+
+.ism-scrubjay .ism-heading-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    color: var(--ism-art);
+    opacity: 1;
+}
+.ism-scrubjay .ism-heading-art i {
+    position: absolute;
+    display: block;
+    box-sizing: border-box;
+    background: transparent;
+}
+.ism-scrubjay .ism-circle {
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    border-top-color: transparent;
+}
+.ism-scrubjay .ism-circle-one { width: 54px; height: 54px; left: 10%; top: 20px; transform: rotate(25deg); }
+.ism-scrubjay .ism-circle-two { width: 29px; height: 29px; right: 13%; top: 68px; transform: rotate(145deg); }
+.ism-scrubjay .ism-circle-three { width: 13px; height: 13px; left: 27%; bottom: 22px; transform: rotate(50deg); }
+.ism-scrubjay .ism-orbit {
+    left: 9%;
+    top: 0;
+    width: 80%;
+    height: 55px;
+    border: 1px solid currentColor;
+    border-color: transparent transparent currentColor transparent;
+    border-radius: 50%;
+    transform: rotate(-8deg);
+    opacity: 0.7;
+}
+.ism-scrubjay .ism-circle-two,
+.ism-scrubjay .ism-orbit {
+    color: var(--SmartThemeQuoteColor, var(--SmartThemeBodyColor, currentColor));
+    color: color-mix(in srgb, var(--SmartThemeQuoteColor, var(--SmartThemeBodyColor, currentColor)) 92%, transparent);
+}
+.ism-scrubjay .ism-heading-art > i:not(.ism-circle-two):not(.ism-orbit) {
+    opacity: 0.38;
+}
+
+.ism-scrubjay .ism-signature {
+    font: 400 calc(var(--ism-script-size) * var(--ism-signature))/1 'IF Allura', 'Segoe Script', cursive !important;
+    color: var(--ism-title);
+    opacity: 0.55;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.ism-scrubjay .ism-cn-title {
+    margin: 3px 0 0;
+    padding-left: 8px;
+    font: 400 var(--ism-heading)/1.6 'IF Huiwen', 'Songti SC', SimSun, serif !important;
+    letter-spacing: 8px;
+    color: var(--ism-ink);
+}
+.ism-scrubjay .ism-en-title {
+    font: 400 10px/1.6 Georgia, serif !important;
+    letter-spacing: 2.8px;
+    color: var(--ism-muted);
+    margin-top: 6px;
+}
+
+/* Expanded editorial content area */
+.ism-scrubjay .ism-content {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 8px 20px 22px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+.ism-scrubjay .ism-watermark {
+    position: absolute;
+    right: 14px;
+    bottom: 24px;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    font: 400 clamp(72px, 18cqw, 114px)/1 'IF Allura', cursive !important;
+    color: var(--ism-ink);
+    opacity: 0.06 !important;
+    white-space: nowrap;
+    transform: rotate(-5deg);
+}
+
+.ism-scrubjay .ism-meta-bar {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--ism-muted);
+    padding: 0 0 14px;
+    margin: 0 0 20px;
+    border-bottom: 1px solid var(--ism-line);
+}
+
+.ism-scrubjay .ism-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Section hierarchy: pure typographic spacing + hairline rules */
+.ism-scrubjay .ism-sec {
+    border: 0;
+    background: transparent;
+    margin: 0;
+    padding: 0;
+}
+.ism-scrubjay .ism-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    cursor: pointer;
+    padding: 0 0 8px;
+    margin: 0 0 12px;
+    border-bottom: 1px solid var(--ism-line);
+    user-select: none;
+}
+.ism-scrubjay .ism-sec-head::-webkit-details-marker { display: none; }
+.ism-scrubjay .ism-sec-title {
+    font: 400 14px/1.6 'IF Huiwen', 'Songti SC', SimSun, serif !important;
+    letter-spacing: 3px;
+    color: var(--ism-ink);
+}
+.ism-scrubjay .ism-sec-head::after {
+    content: '—';
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--ism-muted);
+    opacity: 0.55;
+}
+.ism-scrubjay .ism-sec:not([open]) > .ism-sec-head::after { content: '+'; }
+.ism-scrubjay .ism-sec-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Timeline inspired by 留白长谈 thread vertical line */
+.ism-scrubjay .ism-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.ism-scrubjay .ism-tl-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 0 0 20px;
+}
+.ism-scrubjay .ism-tl-item::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    bottom: 4px;
+    left: 8px;
+    border-left: 1px solid var(--ism-line);
+}
+.ism-scrubjay .ism-tl-item:last-child { padding-bottom: 0; }
+.ism-scrubjay .ism-tl-item:last-child::before { display: none; }
+.ism-scrubjay .ism-tl-num {
+    font: 400 11px/1.9 Georgia, serif;
+    letter-spacing: 1px;
+    color: var(--ism-muted);
+}
+.ism-scrubjay .ism-tl-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.ism-scrubjay .ism-tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 2px;
+}
+.ism-scrubjay .ism-tl-meta {
+    font-size: 12.5px;
+    letter-spacing: 0.6px;
+    color: var(--ism-muted);
+}
+.ism-scrubjay .ism-tl-people {
+    font-size: 12px;
+    color: var(--ism-muted);
+    opacity: 0.85;
+}
+
+/* Subgroups, entries, key-value lines */
+.ism-scrubjay .ism-subgroups,
+.ism-scrubjay .ism-entries,
+.ism-scrubjay .ism-volumes {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.ism-scrubjay .ism-subgroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ism-scrubjay .ism-subhead {
+    font: 400 13px/1.6 'IF Huiwen', 'Songti SC', SimSun, serif !important;
+    letter-spacing: 2px;
+    color: var(--ism-muted);
+}
+.ism-scrubjay .ism-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-left: 12px;
+    border-left: 1px solid var(--ism-line);
+}
+.ism-scrubjay .ism-entry-lead {
+    font-weight: 500;
+    font-size: 13.5px;
+    color: var(--ism-ink);
+    margin-bottom: 2px;
+}
+.ism-scrubjay .ism-kv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: baseline;
+    font-size: 13.5px;
+    line-height: 1.85;
+}
+.ism-scrubjay .ism-k {
+    font-size: 12px;
+    color: var(--ism-muted);
+    white-space: nowrap;
+}
+.ism-scrubjay .ism-k::after { content: ' ·'; }
+.ism-scrubjay .ism-v,
+.ism-scrubjay .ism-text {
+    flex: 1;
+    min-width: 160px;
+    color: var(--ism-ink);
+    overflow-wrap: anywhere;
+}
+.ism-scrubjay .ism-muted-line {
+    font-size: 13px;
+    color: var(--ism-muted);
+}
+.ism-scrubjay .ism-overview {
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--ism-ink);
+    padding-left: 12px;
+    border-left: 1px solid var(--ism-line);
+}
+.ism-scrubjay .ism-plain-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13.5px;
+    line-height: 1.85;
+}
+.ism-scrubjay .ism-sec--review {
+    padding-top: 4px;
+}
+.ism-scrubjay .ism-sec--review .ism-sec-body {
+    padding-left: 12px;
+    border-left: 1px solid var(--ism-art);
+}
+
+/* Anchors strip: understated hairline editorial section */
+.ism-scrubjay .ism-anchors {
+    position: relative;
+    z-index: 1;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ism-line);
+}
+.ism-scrubjay .ism-anchors-title {
+    font: 400 11px/1.6 'IF Huiwen', Georgia, serif !important;
+    letter-spacing: 2.4px;
+    color: var(--ism-muted);
+    margin-bottom: 8px;
+}
+
+/* Raw fallback view */
+.ism-scrubjay .ism-raw {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    color: var(--ism-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.95;
+}
+
+/* Colophon footer */
+.ism-scrubjay .ism-colophon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ism-line);
+    color: var(--ism-muted);
+    opacity: 0.72;
+}
+.ism-scrubjay .ism-colophon-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ism-scrubjay .ism-colophon-left span {
+    font: 400 10px/1.5 Georgia, serif !important;
+    letter-spacing: 1.8px;
+}
+.ism-scrubjay .ism-colophon-left i {
+    display: block;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    transform: rotate(35deg);
+    opacity: 0.75;
+    color: var(--SmartThemeQuoteColor, var(--SmartThemeBodyColor, currentColor));
+}
+.ism-scrubjay .ism-raw-toggle {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--ism-muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    opacity: 0.8;
+}
+.ism-scrubjay .ism-raw-toggle:hover { opacity: 1; text-decoration: underline; }
+
+@media (max-width: 600px) {
+    .ism-scrubjay { --ism-script-size: 47px; }
+    .ism-scrubjay .ism-summary { min-height: 122px; padding: 5px 24px 12px; }
+    .ism-scrubjay .ism-signature { font-size: calc(var(--ism-script-size) * var(--ism-signature)) !important; }
+    .ism-scrubjay .ism-cn-title { font-size: calc(var(--ism-heading) - 1px) !important; letter-spacing: 6px; padding-left: 6px; }
+    .ism-scrubjay .ism-en-title { letter-spacing: 2px; margin-top: 5px; }
+    .ism-scrubjay .ism-circle-one { width: 42px; height: 42px; left: 5%; top: 23px; }
+    .ism-scrubjay .ism-circle-two { right: 7%; width: 23px; height: 23px; top: 65px; }
+    .ism-scrubjay .ism-circle-three { left: 23%; bottom: 20px; }
+    .ism-scrubjay .ism-orbit { left: 3%; width: 92%; top: 2px; height: 44px; }
+    .ism-scrubjay .ism-content { padding: 8px 12px 18px; }
+}

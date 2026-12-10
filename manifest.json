@@ -1,11 +1,11 @@
 {
-  "display_name": "星间 · INTERSTELLAR 记忆",
+  "display_name": "星间记忆 · 丛鸦版",
   "loading_order": 100,
   "js": "index.js",
   "css": "style.css",
-  "author": "Molly-0129",
-  "version": "0.3.0",
-  "homePage": "https://github.com/Molly-0129/Interstellar-Memory",
+  "author": "hanabiovo (based on Molly-0129/Interstellar-Memory)",
+  "version": "1.0.0-scrubjay",
+  "homePage": "https://github.com/hanabiovo/Interstellar-Memory_Scrubjay_ver",
   "minimum_client_version": "1.14.0",
   "auto_update": false
 }
